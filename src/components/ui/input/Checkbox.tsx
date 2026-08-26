@@ -231,7 +231,7 @@ export const CheckAtom: React.FC<CheckAtomProps> = ({
           {label && (
             <span
               className={`${labelClasses} transition-opacity duration-200 ${
-                lineThrough && checked ? "line-through opacity-60" : ""
+                lineThrough && checked ? "line-through [&_*]:line-through opacity-60" : ""
               } ${labelClassName}`}
             >
               {label}

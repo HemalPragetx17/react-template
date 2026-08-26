@@ -1260,7 +1260,7 @@ const DRUM_AMPM = [{ value: 0, label: "AM" }, { value: 1, label: "PM" }];
 
 const DateTimePicker: React.FC<DateTimePickerProps> = ({
   label,
-  placeholder = "",
+  placeholder = "Select Date & Time",
   isClearable = false,
   disabled = false,
   value,
