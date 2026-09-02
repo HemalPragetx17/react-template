@@ -1,8 +1,14 @@
 import type { FieldInputProps, FormikErrors, FormikTouched } from "formik";
 import { AnimatePresence, motion } from "framer-motion";
-import React, { forwardRef, useRef, useId } from "react";
-import { getRadiusClass } from "../shared/radius";
-import { errorClasses, labelClasses } from "../shared/fieldStyles";
+import React, { forwardRef, useRef, useId, useState } from "react";
+import { DEFAULT_RADIUS, getRadiusClass, type Radius } from "../shared/radius";
+import {
+  errorClasses,
+  labelClasses,
+  getInputVariantClasses,
+  type FieldColor,
+  type InputWrapperVariant,
+} from "../shared/fieldStyles";
 import { FieldLabelContent } from "../shared/FieldLabelContent";
 
 interface OTPInputProps
@@ -16,8 +22,12 @@ interface OTPInputProps
   errorClassName?: string;
   isRequired?: boolean;
   numInputs?: number;
+  autoFocus?: boolean;
   onChange?: ((value: string) => void) | any;
   size?: "sm" | "md" | "lg";
+  variant?: Exclude<InputWrapperVariant, "outlined">;
+  radius?: Radius;
+  color?: FieldColor;
   // Formik integration
   field?: FieldInputProps<string>;
   form?: {
@@ -38,7 +48,11 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
     errorClassName = "",
     isRequired = false,
     numInputs = 6,
-    size = "md",
+    autoFocus = false,
+    size = "lg",
+    variant = "faded",
+    radius = DEFAULT_RADIUS,
+    color = "success",
     field,
     form,
     value,
@@ -47,16 +61,19 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
     ...restProps
   } = props;
 
+  const [isFocused, setIsFocused] = useState(false);
+
   const length = numInputs > 0 ? numInputs : 6;
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const generatedId = useId();
 
   React.useEffect(() => {
+    if (!autoFocus) return;
     const timer = setTimeout(() => {
       inputRefs.current[0]?.focus();
     }, 50);
     return () => clearTimeout(timer);
-  }, []);
+  }, [autoFocus]);
 
   // Extract field name for accessing error and touched state from form
   const fieldName = field?.name || (props.name as string | undefined) || generatedId;
@@ -67,6 +84,10 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
 
   // Current full OTP string value. Prioritize explicitly passed value prop, fallback to field.value
   const currentValue = value !== undefined ? (value as string ?? "") : (field?.value ?? "");
+
+  // Hide partial length error while user is actively typing inside inputs
+  const isTypingPartialValue = isFocused && currentValue.length > 0 && currentValue.length < length;
+  const shouldShowError = Boolean(fieldTouched && fieldError && !isTypingPartialValue);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const char = e.target.value;
@@ -175,8 +196,11 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
     lg: "text-base mb-2",
   };
 
+  const variantClass = getInputVariantClasses(variant, color as FieldColor);
+  const radiusClass = getRadiusClass(radius);
+
   return (
-    <div className={`w-full flex flex-col justify-end items-center ${containerClassName}`}>
+    <div className={`w-full flex flex-col justify-end items-start ${containerClassName}`}>
       {/* Label */}
       {label && (
         <label
@@ -188,7 +212,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
       )}
 
       {/* OTP Inputs Wrapper */}
-      <div className="flex gap-2 items-center justify-center">
+      <div className="w-full flex justify-between gap-2">
         {Array.from({ length }).map((_, index) => {
           const charValue = currentValue[index] || "";
           return (
@@ -204,7 +228,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
                   }
                 }
               }}
-              autoFocus={index === 0}
+              autoFocus={autoFocus && index === 0}
               type="text"
               inputMode="text"
               maxLength={2} // Allow typing a new char over an existing one
@@ -213,7 +237,12 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
               onChange={(e) => handleChange(e, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               onPaste={handlePaste}
+              onFocus={(e) => {
+                setIsFocused(true);
+                if (props.onFocus) props.onFocus(e);
+              }}
               onBlur={(e) => {
+                setIsFocused(false);
                 if (field?.onBlur) {
                   field.onBlur(e);
                 }
@@ -224,13 +253,13 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
               {...restProps}
               className={`
                 ${sizeClasses[size]}
-                text-center font-semibold
-                ${getRadiusClass()} border-2 border-neutral-300 dark:border-neutral-700
-                bg-transparent text-neutral-800 dark:text-neutral-100
-                outline-none transition
-                focus:border-primary focus:ring-0
-                ${fieldTouched && fieldError
-                  ? "border-red-500 focus:border-red-500"
+                text-center font-bold
+                ${radiusClass}
+                ${variantClass}
+                outline-none transition-all duration-200
+                focus:outline-none focus:ring-0
+                ${shouldShowError
+                  ? "!border-red-500 dark:!border-red-500 focus:!border-red-500"
                   : ""
                 }
                 ${inputClassName}
@@ -242,7 +271,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
 
       {/* Error */}
       <AnimatePresence>
-        {fieldTouched && fieldError && (
+        {shouldShowError && (
           <motion.p
             key="err"
             initial={{ opacity: 0, y: -4 }}

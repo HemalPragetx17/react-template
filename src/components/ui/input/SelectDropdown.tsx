@@ -571,8 +571,10 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   const shouldFloat = isFocused || hasValue || (isFloating && !!placeholder) || (isOutlined && !!placeholder);
   const showOutlinedFloated = getShowOutlinedFloated(isOutlined, label, shouldFloat, isFocused, hasValue);
 
+  const isPillRadius = radius === "full" || radius === "8xl";
   const radiusClass = resolvedVariant === "underlined" ? "rounded-none" : getRadiusClass(radius);
-  const menuRadiusClass = resolvedVariant === "underlined" ? "rounded-none" : (radius === "full" ? getRadiusClass("xl") : getRadiusClass(radius));
+  const menuRadiusClass = resolvedVariant === "underlined" ? "rounded-none" : (isPillRadius ? getRadiusClass("xl") : getRadiusClass(radius));
+  const optionRadiusClass = isPillRadius ? getRadiusClass("lg") : getRadiusClass(radius);
 
   const variantConfigs = {
     flat: getInputVariantClasses("flat", color as FieldColor),
@@ -908,7 +910,7 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
                 menuList: () => "py-1 px-1 flex flex-col gap-0.5",
 
                 option: ({ isFocused: optFocused, isDisabled }) =>
-                  `px-3 py-2 ${getRadiusClass()} transition-colors duration-150
+                  `px-3 py-2 ${optionRadiusClass} transition-colors duration-150
                   ${isDisabled
                     ? "cursor-not-allowed text-neutral-400 dark:text-neutral-600"
                     : "cursor-pointer text-neutral-800 dark:text-neutral-200"

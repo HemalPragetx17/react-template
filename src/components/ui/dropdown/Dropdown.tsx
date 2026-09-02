@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState } from "react";
 import Popover, { type PopoverPlacement } from "../popover/Popover";
-import { getRadiusClass } from "../shared/radius";
+import { DEFAULT_RADIUS, getRadiusClass, type Radius } from "../shared/radius";
 
 // ─── Dropdown Context ────────────────────────────────────────────────────────
 interface DropdownContextType {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   closeOnSelect: boolean;
+  radius?: Radius;
 }
 
 const DropdownContext = createContext<DropdownContextType | undefined>(undefined);
@@ -28,6 +29,7 @@ export interface DropdownProps {
   disableAnimation?: boolean;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  radius?: Radius;
 }
 
 export const Dropdown: React.FC<DropdownProps> = ({
@@ -38,6 +40,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   disableAnimation = false,
   isOpen: isOpenProp,
   onOpenChange,
+  radius = DEFAULT_RADIUS,
 }) => {
   const [isOpenState, setIsOpenState] = useState(false);
   const isControlled = isOpenProp !== undefined;
@@ -67,8 +70,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
     return null;
   }
 
+  const popoverRadius = radius === "full" || radius === "8xl" ? "xl" : radius;
+
   return (
-    <DropdownContext.Provider value={{ isOpen, setIsOpen, closeOnSelect }}>
+    <DropdownContext.Provider value={{ isOpen, setIsOpen, closeOnSelect, radius }}>
       <Popover
         isOpen={isOpen}
         onOpenChange={setIsOpen}
@@ -77,6 +82,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
         offset={8}
         trigger={triggerChild}
         disableAnimation={disableAnimation}
+        radius={popoverRadius}
         className="min-w-[200px]"
       >
         {menuChild}
@@ -105,6 +111,7 @@ export interface DropdownMenuProps {
   selectedKeys?: Set<string> | string[];
   onSelectionChange?: (keys: Set<string>) => void;
   disallowEmptySelection?: boolean;
+  radius?: Radius;
   className?: string;
 }
 
@@ -115,6 +122,7 @@ interface MenuContextType {
   selectionMode: "none" | "single" | "multiple";
   selectedKeys: Set<string>;
   onSelect: (key: string) => void;
+  radius: Radius;
 }
 
 const MenuContext = createContext<MenuContextType | undefined>(undefined);
@@ -128,9 +136,11 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   selectedKeys = new Set(),
   onSelectionChange,
   disallowEmptySelection = false,
+  radius: menuRadiusProp,
   className = "",
 }) => {
-  const { setIsOpen, closeOnSelect } = useDropdown();
+  const { setIsOpen, closeOnSelect, radius: contextRadius } = useDropdown();
+  const menuRadius = menuRadiusProp || contextRadius || DEFAULT_RADIUS;
   const disabledSet = new Set(disabledKeys);
   const selectedSet = new Set(
     selectedKeys instanceof Set ? Array.from(selectedKeys) : selectedKeys
@@ -195,6 +205,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
         selectionMode,
         selectedKeys: selectedSet,
         onSelect: handleSelect,
+        radius: menuRadius,
       }}
     >
       <ul className={`flex flex-col gap-0.5 p-1 list-none focus:outline-none ${className}`} role="menu">
@@ -213,6 +224,7 @@ export interface DropdownItemProps {
   description?: string;
   variant?: "solid" | "flat" | "bordered" | "faded" | "light" | "shadow";
   color?: "default" | "primary" | "secondary" | "success" | "warning" | "danger";
+  radius?: Radius;
   startContent?: React.ReactNode;
   endContent?: React.ReactNode;
   showDivider?: boolean;
@@ -389,6 +401,7 @@ export const DropdownItem: React.FC<DropdownItemProps> = ({
   description,
   variant: itemVariant,
   color: itemColor,
+  radius: itemRadiusProp,
   startContent,
   endContent,
   showDivider = false,
@@ -402,6 +415,11 @@ export const DropdownItem: React.FC<DropdownItemProps> = ({
 
   const activeVariant = itemVariant || menuContext.variant;
   const activeColor = itemColor || menuContext.color;
+  const itemRadius = itemRadiusProp || menuContext.radius || DEFAULT_RADIUS;
+  const itemRadiusClass = itemRadius === "full" || itemRadius === "8xl"
+    ? getRadiusClass("lg")
+    : getRadiusClass(itemRadius);
+
   const isSelected = menuContext.selectedKeys.has(itemKey);
   const isDisabled = menuContext.disabledKeys.has(itemKey);
 
@@ -440,7 +458,7 @@ export const DropdownItem: React.FC<DropdownItemProps> = ({
         aria-label={textValue}
         onClick={handleClick}
         className={`
-          flex items-center justify-between px-3 py-2 text-sm ${getRadiusClass()} transition-colors select-none gap-2
+          flex items-center justify-between px-3 py-2 text-sm ${itemRadiusClass} transition-colors select-none gap-2
           ${colorStyles} ${disabledStyles} ${className}
         `}
       >
