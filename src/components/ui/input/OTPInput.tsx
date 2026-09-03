@@ -185,9 +185,9 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
   };
 
   const sizeClasses = {
-    sm: "w-10 h-10 text-sm",
-    md: "w-12 h-12 text-base",
-    lg: "w-14 h-14 text-lg",
+    sm: "max-w-[2.5rem] text-xs sm:text-sm",
+    md: "max-w-[3rem] text-sm sm:text-base",
+    lg: "max-w-[3.5rem] text-sm sm:text-base md:text-lg",
   };
 
   const labelSizeClasses = {
@@ -212,7 +212,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
       )}
 
       {/* OTP Inputs Wrapper */}
-      <div className="w-full flex justify-between gap-2">
+      <div className="w-full flex justify-between gap-1.5 sm:gap-2">
         {Array.from({ length }).map((_, index) => {
           const charValue = currentValue[index] || "";
           return (
@@ -252,6 +252,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
               }}
               {...restProps}
               className={`
+                flex-1 min-w-0 aspect-square
                 ${sizeClasses[size]}
                 text-center font-bold
                 ${radiusClass}
