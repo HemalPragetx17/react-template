@@ -34,7 +34,7 @@ pages/projects/
   ProjectForm.tsx          # create/edit form (modal child)
   ProjectEmployeesTab.tsx  # detail tab
   ProjectTasksTab.tsx
-  projectMockData.ts       # local mock only (remove when API wired)
+  projectMockData.json     # local mock JSON only (remove when API wired)
 ```
 
 - Route entry files live at the feature root.

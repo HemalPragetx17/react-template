@@ -37,7 +37,9 @@ const [openDialog, setOpenDialog] = useState(false);
 - `dispatch(handleTableLoader(true))` before call, `false` in `.finally()`.
 - Build `params` with `page`, `limit`, `sortKey`, `sortOrder`, `needCount`, `searchTerm`, filters.
 - On success: set `totalCountRef.current`, map records, `setRecords`.
-- Use `.then().catch().finally()` chain matching existing pages.
+- On error (`.catch`): **MUST** call `if (error?.message) toast.error(error.message)` (or `toast.error(error?.message)`) and reset fallback state (e.g. `setRecords([])`).
+- **NO FALLBACK ERROR MESSAGES**: **NEVER** add client-side fallback text to `toast.error` (e.g. `|| "Failed to fetch..."` or `|| "Something went wrong"` is strictly prohibited). Only display the exact message sent by the server.
+- Use `.then().catch().finally()` or `try...catch...finally` chain. Always turn off loaders in `.finally()`.
 
 ### Row Mapping
 ```tsx
@@ -100,6 +102,7 @@ getRecords(formRef.current);
 - Validation from `validation/{domain}/`.
 - `dispatch(handleFormLoader(true/false))` on submit.
 - `toast.success` on success, call `onEntityAdd()` to refresh parent list.
+- On error (`.catch`): **MUST** call `if (error?.message) toast.error(error.message)` (or `toast.error(error?.message)`). Never provide client-side fallback text.
 - Strip UI-only fields before API call (e.g. `dummyEmployeeSelect`).
 
 ---
@@ -115,6 +118,8 @@ getRecords(formRef.current);
 
 ## Anti-Patterns (Do NOT)
 
+- Do **not** pass fallback error messages to `toast.error()` (e.g. `toast.error(error?.message || "Failed to...")` is strictly forbidden) — only display what the server sends.
+- Do **not** omit `toast.error()` in `.catch()` / `catch (error)` — Axios interceptors handle only infrastructure/auth; every API call must explicitly display error feedback to the user.
 - Do **not** put API calls inline in JSX — use named async functions.
 - Do **not** compute global row index in mapped data — use `index + 1` only.
 - Do **not** store pagination/sort in `useState` when using `CustomTable` refs.

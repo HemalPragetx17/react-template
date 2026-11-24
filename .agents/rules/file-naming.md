@@ -28,7 +28,7 @@ Reference feature: `src/pages/projects/`
 
 | Pattern | Use | Example |
 |---------|-----|---------|
-| `{entity}MockData.ts` | Temporary/local mock data | `projectMockData.ts` |
+| `{entity}MockData.json` | Temporary/local static mock data (JSON only at feature root) | `projectMockData.json` |
 | `components/{Name}.tsx` | Feature-only subcomponents | `capacity-engine/components/UtilisationFilter.tsx` |
 
 ---
