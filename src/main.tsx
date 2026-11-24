@@ -1,15 +1,17 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { syncDefaultRadiusCssVariable } from './components/ui/shared/radius'
-import { syncCalendarRadiusCssVariable } from './components/ui/shared/fieldStyles'
-import './index.css'
 import App from './App.tsx'
+import { syncCalendarRadiusCssVariable } from './components/ui/shared/fieldStyles'
+import { syncDefaultRadiusCssVariable } from './components/ui/shared/radius'
+import './index.css'
+import { handleNetworkFailureRedirect } from './services/networkInterceptor.ts'
 
 syncDefaultRadiusCssVariable()
 syncCalendarRadiusCssVariable()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Handle dynamic chunk load errors (e.g. lost network during chunk loading or deployment updates)
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  handleNetworkFailureRedirect();
+});
+
+createRoot(document.getElementById('root')!).render(<App />)

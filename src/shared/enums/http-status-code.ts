@@ -1,6 +1,7 @@
 export const HttpStatusCode = {
   ConflictError: 409,
   InternalServerError: 500,
+  ServiceUnavailable: 503,
   Success: 200,
   Error: 201,
   UserNotFound: 204,

@@ -10,6 +10,7 @@ import type { IApplicationState } from "../store/state/app-state";
 import store from "../store/store";
 import { getBaseURL } from "../utils/commonFunctions";
 import authService from "./auth-service";
+import { handleNetworkFailureRedirect, isNetworkFailure } from "./networkInterceptor";
 
 interface AxiosErrors {
     message?: string;
@@ -44,6 +45,21 @@ const processQueue = (error: unknown, token: string | null = null) => {
 
 const isRefreshTokenRequest = (url?: string) =>
     !!url && url.includes("refresh-token");
+
+const redirectToMaintenance = (message?: string) => {
+    if (message) {
+        try {
+            sessionStorage.setItem("maintenance_message", message);
+        } catch {
+            // ignore storage access errors
+        }
+    }
+    const currentPath = window.location.pathname;
+    const maintenancePath = Routing.Maintenance;
+    if (currentPath !== maintenancePath && !currentPath.endsWith(maintenancePath)) {
+        window.location.href = maintenancePath;
+    }
+};
 
 /**
  * Normalizes any Axios error or API response failure into a clean response object.
@@ -107,9 +123,17 @@ axios.interceptors.response.use(
         return response;
     },
     async (error: AxiosErrors) => {
+        if (isNetworkFailure(error)) {
+            handleNetworkFailureRedirect();
+            return Promise.reject(normalizeApiError(error));
+        }
+
         const originalRequest = error.config;
 
         switch (error.response?.status) {
+            case HttpStatusCode.ServiceUnavailable:
+                redirectToMaintenance(error?.response?.data?.message);
+                return Promise.reject(normalizeApiError(error));
             case HttpStatusCode.BadRequest:
             case HttpStatusCode.ConflictError:
             case HttpStatusCode.InternalServerError:
