@@ -2,7 +2,7 @@ import React from 'react';
 import { FaCopy } from 'react-icons/fa';
 import { FiLock, FiLogOut } from "react-icons/fi";
 import { useSelector } from 'react-redux';
-import ChangePassword from '../../pages/account/ChangePassword';
+import ChangePassword from '../../pages/auth/ChangePassword';
 import type { IApplicationState } from '../../store/state/app-state';
 import { Avatar, Dropdown, DropdownMenu, DropdownTrigger, Modal } from '../ui';
 

@@ -14,6 +14,6 @@ export const Routing = {
   AppSettings: `${PATH_PREFIX}/settings/app-settings`,
   UIKit: `${PATH_PREFIX}/ui-kit`,
 
-  NotFound: `${PATH_PREFIX}/not-found`,
-  ErrorPage: `${PATH_PREFIX}/error`,
+  NotFound: `/not-found`,
+  ErrorPage: `/error`,
 };

@@ -1,10 +1,10 @@
+import clsx from "clsx";
+import type { HTMLMotionProps } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import React, { createContext, useContext, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import type { HTMLMotionProps } from "framer-motion";
 import { FaXmark } from "react-icons/fa6";
-import clsx from "clsx";
-import { DEFAULT_RADIUS, getDrawerRadiusClass, type DrawerPlacement, type Radius } from "../shared/radius";
+import { getDrawerRadiusClass, type DrawerPlacement, type Radius } from "../shared/radius";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

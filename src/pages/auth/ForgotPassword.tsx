@@ -31,7 +31,7 @@ const ForgotPassword = () => {
 
   const handleEmailSubmit = async (values: IForgotPasswordEmailModel) => {
     console.log("🚀 ~ handleEmailSubmit ~ values:", values)
-    // await accountService
+    // await authService
     //   .forgotPassword(values)
     //   .then((response) => {
     //     const responseData: ILoginResponseModel = response?.data?.data;
@@ -40,12 +40,12 @@ const ForgotPassword = () => {
     setActionType(ActionType.Otp);
     //   }
     // })
-    // .catch((error: Error) => console.log(error?.message));
+    // .catch((error: Error) => toast.error(error?.message));
   };
 
   const handleOtpSubmit = async (values: IForgotPasswordOTPModel) => {
     console.log("🚀 ~ handleOtpSubmit ~ values:", values)
-    // await accountService
+    // await authService
     //   .varifyOTP(values)
     //   .then((response) => {
     //     const responseData: ILoginResponseModel = response?.data?.data;
@@ -54,11 +54,11 @@ const ForgotPassword = () => {
     setActionType(ActionType.Password);
     //   }
     // })
-    // .catch((error: Error) => console.log(error?.message));
+    // .catch((error: Error) => toast.error(error?.message));
   };
 
   const ResendOTP = async () => {
-    // await accountService
+    // await authService
     //   .resendOTP()
     //   .then((response) => {
     //     const responseData: ILoginResponseModel = response?.data?.data;
@@ -66,19 +66,19 @@ const ForgotPassword = () => {
     // dispatch(adminLogin(responseData));
     //   }
     // })
-    // .catch((error: Error) => console.log(error?.message));
+    // .catch((error: Error) => toast.error(error?.message));
   };
 
   const handlePasswordSubmit = async (values: IForgotPasswordPasswordModel) => {
     console.log("🚀 ~ handlePasswordSubmit ~ values:", values)
-    // await accountService
+    // await authService
     //   .resetPassword(values)
     //   .then((response) => {
     //     if (response?.data?.status) {
     navigate(Routing.Login)
     //   }
     // })
-    // .catch((error: Error) => console.log(error?.message));
+    // .catch((error: Error) => toast.error(error?.message));
   };
 
 

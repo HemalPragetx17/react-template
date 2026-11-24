@@ -100,9 +100,6 @@ const UserWithCustomTable = () => {
   const [users, setUsers] = React.useState<any[]>([]);
 
   const getUsers = async () => {
-    console.log("🚀 ~ RecentUsersTable ~ pageRef:", pageRef.current)
-    console.log("🚀 ~ RecentUsersTable ~ sortRef:", sortRef.current)
-
     totalCountRef.current = 25;
     const mapResponseToColumns = (res: any, index: number) => {
       return {
@@ -229,9 +226,7 @@ const Users = () => {
         toast.success("User status updated successfully!");
         setUsersList((prev) => prev.map((user) => user._id === userId ? { ...user, active: newStatus } : user))
       })
-      .catch((error: any) => {
-        toast.error(error || "Failed to update status.");
-      })
+      .catch((error: Error) => toast.error(error?.message))
     */
 
     // Static bypass logic:
@@ -461,7 +456,7 @@ const Users = () => {
           setUsersList([]);
         }
       })
-      .catch((error: Error) => console.log(error?.message))
+      .catch((error: Error) => toast.error(error?.message))
       .finally(() => dispatch(handleTableLoader(false)));
     */
   };

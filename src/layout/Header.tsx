@@ -46,13 +46,13 @@ const Header: React.FC<HeaderProps> = ({ withSidebar = true }) => {
     navigate(Routing.Login);
 
     // original api call
-    // await accountService
+    // await authService
     //   .logout()
     //   .then(async () => {
     //     dispatch(adminLogout());
     //     navigate(Routing.Login);
     //   })
-    //   .catch((error: Error) => console.log(error?.message));
+    //   .catch((error: Error) => toast.error(error?.message));
   };
 
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);

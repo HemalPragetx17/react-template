@@ -117,7 +117,7 @@ export const handleCheckboxClick = (
 
 
 export const getBaseURL = (url: string) => {
-  return url + "/";
+  return url + "/api/v1/";
 };
 
 

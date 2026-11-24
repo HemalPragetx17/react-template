@@ -6,14 +6,21 @@ import type {
     IForgotPasswordPasswordModel,
     ILoginRequestModel,
     ILoginResponseModel,
+    IRefreshTokenResponseModel,
 } from "../models/account";
 import type { ApiResponseModel } from "./api";
 import httpService from "./http-service";
 
 const endPointBaseURL = `admin`;
 
+const getHeartbeatCheck = async (): Promise<AxiosResponse<ApiResponseModel<boolean>>> =>
+    httpService.get<ApiResponseModel<boolean>>(`home/heartbeat`);
+
 const login = async (requestBody: ILoginRequestModel): Promise<AxiosResponse<ApiResponseModel<ILoginResponseModel>>> =>
     httpService.post<ApiResponseModel<ILoginResponseModel>>(`${endPointBaseURL}/login`, requestBody);
+
+const refreshToken = async (): Promise<AxiosResponse<ApiResponseModel<IRefreshTokenResponseModel>>> =>
+    httpService.post<ApiResponseModel<IRefreshTokenResponseModel>>(`${endPointBaseURL}/refresh-token`, {});
 
 const logout = async (): Promise<AxiosResponse<ApiResponseModel<boolean>>> => httpService.post<ApiResponseModel<boolean>>(`${endPointBaseURL}/logout`, {});
 
@@ -31,7 +38,9 @@ const resetPassword = async (requestBody: IForgotPasswordPasswordModel): Promise
 
 
 export default {
+    getHeartbeatCheck,
     login,
+    refreshToken,
     logout,
     forgotPassword,
     varifyOTP,

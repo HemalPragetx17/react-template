@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FaXmark } from 'react-icons/fa6';
 import { createPortal } from 'react-dom';
+import { FaXmark } from 'react-icons/fa6';
 import Button from '../button/Button';
-import { DEFAULT_RADIUS, getFooterRadiusClass, getRadiusClass, type Radius } from '../shared/radius';
+import { getFooterRadiusClass, getRadiusClass, type Radius } from '../shared/radius';
 
 type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | 'full';
 type ModalBackdrop = 'transparent' | 'opaque' | 'blur';

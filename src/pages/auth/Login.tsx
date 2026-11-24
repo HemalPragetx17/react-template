@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { Button, Input } from '../../components/ui';
 import type { ILoginRequestModel } from '../../models/account';
 import { Routing } from "../../routes/routing";
-import accountService from "../../services/account-service";
+import authService from "../../services/auth-service";
 import { adminLogin } from '../../store/slices/authSlice';
 import { handleFormLoader } from "../../store/slices/generalSlice";
 import { LoginValidationSchema } from "../../validation/account";
@@ -21,7 +21,7 @@ const Login = () => {
 
   const handleSubmit = async (values: ILoginRequestModel) => {
     dispatch(handleFormLoader(true));
-    await accountService
+    await authService
       .login(values)
       .then(async (response) => {
         if (response) {
@@ -30,7 +30,7 @@ const Login = () => {
           navigate(Routing.Dashboard)
         }
       })
-      .catch((error: Error) => console.log(error?.message))
+      .catch((error: Error) => toast.error(error?.message))
       .finally(() => dispatch(handleFormLoader(false)))
   };
 

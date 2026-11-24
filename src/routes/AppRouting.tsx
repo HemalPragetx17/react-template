@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import SuspenseFallback from "../components/loader/SuspenseFallback";
 import ProtectedRoute from "./ProtectedRoute";
 import { Routing } from "./routing";
-import SuspenseFallback from "../components/loader/SuspenseFallback";
 
 const Loadable = (Component: React.ComponentType) => () => {
   return (
@@ -15,8 +15,8 @@ const Loadable = (Component: React.ComponentType) => () => {
 const PublicLayout = lazy(() => import("../layout/PublicLayout"));
 const MainLayout = lazy(() => import("../layout/MainLayout"));
 
-const LoginLayout = lazy(() => import("../pages/account/LoginLayout"));
-const ForgotPassword = Loadable(lazy(() => import("../pages/account/ForgotPassword")));
+const LoginLayout = lazy(() => import("../pages/auth/LoginLayout"));
+const ForgotPassword = Loadable(lazy(() => import("../pages/auth/ForgotPassword")));
 
 const Dashboard = Loadable(lazy(() => import("../pages/dashboard/Dashboard")));
 const DemoFormPage = Loadable(lazy(() => import("../pages/dashboard/DemoFormPage")));
@@ -27,8 +27,8 @@ const PrivacyPolicy = Loadable(lazy(() => import("../pages/settings/privacyPolic
 const AppSettings = Loadable(lazy(() => import("../pages/settings/appSettings/AppSettings")));
 const UIKit = Loadable(lazy(() => import("../pages/uikit/UIKit")));
 
-const ErrorPage = Loadable(lazy(() => import("../pages/account/ErrorPage")));
-const Error404Page = Loadable(lazy(() => import("../pages/account/Error404Page")));
+const ErrorPage = Loadable(lazy(() => import("../pages/auth/ErrorPage")));
+const Error404Page = Loadable(lazy(() => import("../pages/auth/Error404Page")));
 
 const privateRoute = (Element: any, props?: any) => {
   return <ProtectedRoute element={props ? <Element {...props} /> : <Element />} />;

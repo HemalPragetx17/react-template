@@ -244,7 +244,7 @@ const UserDetails = () => {
           setAppointments([]);
         }
       })
-      .catch((error: Error) => console.log(error?.message))
+      .catch((error: Error) => toast.error(error?.message))
       .finally(() => setLoading(false));
     */
   }, []);

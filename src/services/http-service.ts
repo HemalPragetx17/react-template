@@ -1,15 +1,15 @@
 /* eslint-disable import/no-anonymous-default-export */
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, AxiosHeaders } from "axios";
 import { toast } from "react-toastify";
+import { Routing } from "../routes/routing";
 import messages from "../shared/constants/messages";
 import { HttpStatusCode } from "../shared/enums/http-status-code";
 import { adminLogout, updateTokens } from "../store/slices/authSlice";
 import type { IApplicationState } from "../store/state/app-state";
 import store from "../store/store";
 import { getBaseURL } from "../utils/commonFunctions";
-import { Routing } from "../routes/routing";
-import { refreshAccessToken } from "./refresh-access-token";
+import authService from "./auth-service";
 
 interface AxiosErrors {
     message?: string;
@@ -43,7 +43,36 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 const isRefreshTokenRequest = (url?: string) =>
-    !!url && url.includes("auth/refresh-token");
+    !!url && url.includes("refresh-token");
+
+/**
+ * Normalizes any Axios error or API response failure into a clean response object.
+ * Returns only the server-provided message (never fabricates client-side fallback messages).
+ */
+export const normalizeApiError = (error: any) => {
+    const responseData = error?.response?.data;
+    const serverMessage =
+        typeof responseData?.message === "string" && responseData.message.trim()
+            ? responseData.message
+            : typeof responseData === "string" && responseData.trim()
+                ? responseData
+                : undefined;
+
+    if (responseData && typeof responseData === "object") {
+        return {
+            ...responseData,
+            message: serverMessage,
+            statusCode: error?.response?.status || responseData?.statusCode,
+        };
+    }
+
+    return {
+        message: serverMessage,
+        statusCode: error?.response?.status,
+        data: responseData,
+        success: false,
+    };
+};
 
 axios.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
@@ -60,31 +89,21 @@ axios.interceptors.request.use(
             config.url = apiBaseURL + config.url;
         }
 
-        config.headers = config.headers ?? {};
+        config.headers = config.headers ?? new AxiosHeaders();
         if (token) {
-            config.headers.Authorization = token;
+            config.headers.set("Authorization", token);
         }
-        config.headers["ngrok-skip-browser-warning"] = "69420";
+        config.headers.set("ngrok-skip-browser-warning", "69420");
 
         return config;
     },
     (error: AxiosError) => {
-        switch (error?.response?.status) {
-            case HttpStatusCode.BadRequest:
-            case HttpStatusCode.ConflictError:
-            case HttpStatusCode.InternalServerError:
-                toast.error(messages.InternalServerError);
-                return Promise.reject(error);
-        }
-        return Promise.reject(messages.SomethingWentWrong);
+        return Promise.reject(normalizeApiError(error));
     }
 );
 
 axios.interceptors.response.use(
     (response: AxiosResponse) => {
-        if (response.config.responseType !== "blob" && !response?.data?.success) {
-            toast.error(response?.data?.message);
-        }
         return response;
     },
     async (error: AxiosErrors) => {
@@ -92,14 +111,9 @@ axios.interceptors.response.use(
 
         switch (error.response?.status) {
             case HttpStatusCode.BadRequest:
-                toast.error(error?.response?.data?.message);
-                return Promise.reject(error);
             case HttpStatusCode.ConflictError:
-                toast.error(error?.response?.data?.message);
-                return Promise.reject(error);
             case HttpStatusCode.InternalServerError:
-                toast.error(error?.response?.data?.message);
-                return Promise.reject(error);
+                return Promise.reject(normalizeApiError(error));
             case HttpStatusCode.Unauthorized: {
                 if (
                     !originalRequest ||
@@ -111,7 +125,7 @@ axios.interceptors.response.use(
                     }
                     store.dispatch(adminLogout());
                     window.location.reload();
-                    return Promise.reject(error);
+                    return Promise.reject(normalizeApiError(error));
                 }
 
                 const storeData: IApplicationState = store.getState();
@@ -121,15 +135,15 @@ axios.interceptors.response.use(
                     toast.error(error?.response?.data?.message);
                     store.dispatch(adminLogout());
                     window.location.reload();
-                    return Promise.reject(error);
+                    return Promise.reject(normalizeApiError(error));
                 }
 
                 if (isRefreshing) {
                     return new Promise<string>((resolve, reject) => {
                         failedQueue.push({ resolve, reject });
                     }).then((accessToken) => {
-                        originalRequest.headers = originalRequest.headers ?? {};
-                        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+                        originalRequest.headers = originalRequest.headers ?? new AxiosHeaders();
+                        originalRequest.headers.set("Authorization", `Bearer ${accessToken}`);
                         return axios(originalRequest);
                     });
                 }
@@ -137,13 +151,19 @@ axios.interceptors.response.use(
                 originalRequest._retry = true;
                 isRefreshing = true;
 
-                return refreshAccessToken()
-                    .then((newAccessToken) => {
+                return authService
+                    .refreshToken()
+                    .then((response) => {
+                        const newAccessToken = response?.data?.data?.accessToken;
+                        if (!response?.data?.success || !newAccessToken) {
+                            throw response;
+                        }
+
                         store.dispatch(updateTokens(newAccessToken));
                         processQueue(null, newAccessToken);
 
-                        originalRequest.headers = originalRequest.headers ?? {};
-                        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+                        originalRequest.headers = originalRequest.headers ?? new AxiosHeaders();
+                        originalRequest.headers.set("Authorization", `Bearer ${newAccessToken}`);
                         return axios(originalRequest);
                     })
                     .catch((refreshError: any) => {
@@ -155,24 +175,22 @@ axios.interceptors.response.use(
                         );
                         store.dispatch(adminLogout());
                         window.location.reload();
-                        return Promise.reject(refreshError);
+                        return Promise.reject(normalizeApiError(refreshError));
                     })
                     .finally(() => {
                         isRefreshing = false;
                     });
             }
             case HttpStatusCode.Forbidden:
-                toast.error(error?.response?.data?.message);
                 store.dispatch(adminLogout());
                 window.location.reload();
-                return Promise.reject(error);
+                return Promise.reject(normalizeApiError(error));
             case HttpStatusCode.NotFound:
-                toast.error(error?.response?.data?.message);
                 window.location.href = Routing.NotFound;
-                return Promise.reject(error);
+                return Promise.reject(normalizeApiError(error));
         }
 
-        return Promise.reject(messages.SomethingWentWrong);
+        return Promise.reject(normalizeApiError(error));
     }
 );
 

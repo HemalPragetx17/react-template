@@ -44,7 +44,7 @@ const LoginTwoColumn = () => {
     // original api call
 
     // dispatch(handleFormLoader(true));
-    // await accountService
+    // await authService
     //   .login(values)
     //   .then(async (response) => {
     //     if (response) {
@@ -53,7 +53,7 @@ const LoginTwoColumn = () => {
     //       navigate(Routing.Dashboard)
     //     }
     //   })
-    //   .catch((error: Error) => console.log(error?.message))
+    //   .catch((error: Error) => toast.error(error?.message))
     //   .finally(() => dispatch(handleFormLoader(false)))
   };
 
