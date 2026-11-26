@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>React Template</title>
 
-  <!-- Critical protective inline CSS: prevents broken giant images and layout explosion if CSS fails/lags -->
+  <!-- Critical protective inline CSS: prevents layout explosion and unstyled HTML if CSS fails/lags -->
   <style id="rc-critical-css">
     html,
     body {
@@ -19,12 +19,18 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+      min-height: 100vh;
     }
 
     img,
     svg {
       max-width: 100%;
       height: auto;
+    }
+
+    /* Prevent Flash of Unstyled Content (FOUC). If CSS has not loaded, keep #root hidden so the user never sees raw unstyled HTML */
+    #root:not(.rc-styles-ready) {
+      display: none !important;
     }
 
     /* Fallback UI when stylesheet loading fails due to network error */
@@ -40,6 +46,10 @@
       padding: 1.5rem;
       text-align: center;
       box-sizing: border-box;
+    }
+
+    #rc-css-error-overlay.rc-active {
+      display: flex !important;
     }
 
     #rc-css-error-overlay .rc-card {
@@ -131,55 +141,91 @@
   <script>
     (function () {
       var MAX_RETRIES = 3;
-      var RETRY_DELAYS = [600, 1500, 3000];
-      var failedLinks = new Set();
-      var retryCounts = new WeakMap();
+      var RETRY_DELAYS = [400, 1000, 2000];
+      var retryMap = {};
+      var checkInterval = null;
+
+      function areStylesApplied() {
+        try {
+          var val = window.getComputedStyle(document.documentElement).getPropertyValue('--rc-styles-loaded');
+          return String(val).trim() === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function markStylesReady() {
+        if (checkInterval) {
+          clearInterval(checkInterval);
+          checkInterval = null;
+        }
+        document.documentElement.classList.add('rc-styles-ready');
+        var root = document.getElementById('root');
+        if (root) root.classList.add('rc-styles-ready');
+        hideOverlay();
+      }
 
       function showOverlay() {
+        if (areStylesApplied()) {
+          markStylesReady();
+          return;
+        }
         var el = document.getElementById('rc-css-error-overlay');
-        if (el) el.style.display = 'flex';
+        if (el) el.classList.add('rc-active');
+        var root = document.getElementById('root');
+        if (root) root.classList.remove('rc-styles-ready');
       }
 
       function hideOverlay() {
         var el = document.getElementById('rc-css-error-overlay');
-        if (el) el.style.display = 'none';
+        if (el) el.classList.remove('rc-active');
       }
 
-      function isLinkLoaded(link) {
+      function getCleanHref(href) {
+        if (!href) return '';
         try {
-          return link.sheet && link.sheet.cssRules && link.sheet.cssRules.length >= 0;
+          var u = new URL(href, window.location.href);
+          return u.origin + u.pathname;
         } catch (e) {
-          return e.name === 'SecurityError';
+          return href.split('?')[0];
         }
       }
 
       function retryStylesheet(link) {
         if (!link || !link.href) return;
-        var attempt = (retryCounts.get(link) || 0) + 1;
-        retryCounts.set(link, attempt);
+        var cleanHref = getCleanHref(link.href);
 
-        if (attempt > MAX_RETRIES) {
-          failedLinks.add(link);
-          showOverlay();
+        // Only retry application stylesheets (same-origin / assets), ignore third-party fonts
+        if (!cleanHref.includes(window.location.origin) && !cleanHref.startsWith('/')) {
           return;
         }
 
-        var delay = RETRY_DELAYS[attempt - 1] || 2000;
-        setTimeout(function () {
-          var url = new URL(link.href, window.location.href);
-          url.searchParams.set('_retry', Date.now());
+        var count = retryMap[cleanHref] || 0;
+        if (count >= MAX_RETRIES) {
+          if (!areStylesApplied()) {
+            showOverlay();
+          }
+          return;
+        }
 
+        retryMap[cleanHref] = count + 1;
+        var delay = RETRY_DELAYS[count] || 1500;
+
+        setTimeout(function () {
+          if (areStylesApplied()) {
+            markStylesReady();
+            return;
+          }
+
+          var cacheBustUrl = cleanHref + '?_rc=' + Date.now();
           var newLink = document.createElement('link');
           newLink.rel = 'stylesheet';
-          newLink.href = url.toString();
+          newLink.href = cacheBustUrl;
           if (link.crossOrigin) newLink.crossOrigin = link.crossOrigin;
 
           newLink.onload = function () {
-            retryCounts.delete(link);
-            failedLinks.delete(link);
-            if (link.parentNode) link.parentNode.removeChild(link);
-            if (failedLinks.size === 0) {
-              hideOverlay();
+            if (areStylesApplied()) {
+              markStylesReady();
             }
           };
 
@@ -187,11 +233,7 @@
             retryStylesheet(newLink);
           };
 
-          if (link.parentNode) {
-            link.parentNode.insertBefore(newLink, link.nextSibling);
-          } else {
-            document.head.appendChild(newLink);
-          }
+          document.head.appendChild(newLink);
         }, delay);
       }
 
@@ -199,38 +241,70 @@
       window.addEventListener('error', function (event) {
         var target = event.target;
         if (target && target.tagName === 'LINK' && target.rel === 'stylesheet') {
-          failedLinks.add(target);
           retryStylesheet(target);
         }
       }, true);
 
-      // Verification after load: check if any local stylesheet failed silently
-      window.addEventListener('DOMContentLoaded', function () {
-        setTimeout(function () {
-          var links = document.querySelectorAll('link[rel="stylesheet"]');
-          links.forEach(function (link) {
-            if (!isLinkLoaded(link)) {
-              failedLinks.add(link);
-              retryStylesheet(link);
-            }
-          });
-        }, 1000);
-      });
+      // Verification ticker: checks every 100ms for up to 3 seconds
+      var checks = 0;
+      checkInterval = setInterval(function () {
+        checks++;
+        if (areStylesApplied()) {
+          markStylesReady();
+          return;
+        }
 
-      // Auto retry all failed or unverified stylesheets when network reconnects
+        // After ~800ms (8 checks), if still not loaded, trigger retry on all stylesheets
+        if (checks === 8) {
+          var links = document.querySelectorAll('link[rel="stylesheet"]');
+          links.forEach(function (l) {
+            retryStylesheet(l);
+          });
+        }
+
+        // After ~2.5s (25 checks), if still not loaded, display fallback overlay
+        if (checks >= 25) {
+          if (areStylesApplied()) {
+            markStylesReady();
+          } else {
+            showOverlay();
+          }
+        }
+      }, 100);
+
+      // Auto retry all stylesheets when network reconnects
       window.addEventListener('online', function () {
         window.__rcRetryCss(true);
       });
 
       window.__rcRetryCss = function (forceAll) {
+        retryMap = {};
+        hideOverlay();
         var links = document.querySelectorAll('link[rel="stylesheet"]');
-        links.forEach(function (link) {
-          if (forceAll || failedLinks.has(link) || !isLinkLoaded(link)) {
-            retryCounts.delete(link);
-            failedLinks.delete(link);
-            retryStylesheet(link);
+        links.forEach(function (l) {
+          var cleanHref = getCleanHref(l.href);
+          if (cleanHref.includes(window.location.origin) || cleanHref.startsWith('/')) {
+            var bustLink = document.createElement('link');
+            bustLink.rel = 'stylesheet';
+            bustLink.href = cleanHref + '?_rc=' + Date.now();
+            if (l.crossOrigin) bustLink.crossOrigin = l.crossOrigin;
+            bustLink.onload = function () {
+              if (areStylesApplied()) markStylesReady();
+            };
+            bustLink.onerror = function () {
+              retryStylesheet(bustLink);
+            };
+            document.head.appendChild(bustLink);
           }
         });
+
+        setTimeout(function () {
+          if (areStylesApplied()) {
+            markStylesReady();
+          } else {
+            showOverlay();
+          }
+        }, 1500);
       };
     })();
   </script>
@@ -253,7 +327,8 @@
         </svg>
       </div>
       <h2>Network Connection Interrupted</h2>
-      <p>A network change prevented styles from loading. We are automatically reconnecting, or you can retry now.</p>
+      <p>A network change or slow connection prevented styles from loading. We are automatically reconnecting, or you
+        can retry now.</p>
       <div class="rc-btn-row">
         <button class="rc-btn-primary"
           onclick="window.__rcRetryCss ? window.__rcRetryCss(true) : window.location.reload()">
@@ -269,11 +344,9 @@
       </div>
     </div>
   </div>
-  </head>
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
 
 </html>

@@ -7,6 +7,10 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --rc-styles-loaded: 1;
+}
+
 /* Custom Thin Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
