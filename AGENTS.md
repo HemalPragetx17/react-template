@@ -25,5 +25,14 @@ This project uses modular rules located in `.agents/rules/` to ensure clean arch
    - **MANDATORY**: Whenever designing from images, mockups, or specs:
      - **Inputs & Forms**: MUST use Formik `<Field component={Component} />` with components from `src/components/ui/` (`Input`, `SelectDropdown`, `DateInput`, `PhoneInput`, `Switch`, `Textarea`, `Checkbox`, `Radio`, `FileInput`, `DateTimePicker`, `TimePicker`).
      - **Tables**: MUST use `CustomTable` from `src/components/custom-table/CustomTable`.
-     - **UI Elements**: MUST use project components from `src/components/ui/` (`Button`, `Modal`, `Drawer`, `Card`, `Badge`, `Chip`, `Tabs`, `Accordion`, `Breadcrumbs`, etc.). No raw HTML inputs, tables, or external UI libraries.
+     - **UI Elements**: MUST use project components from `src/components/ui/`:
+       - `<Card>` & `<CardBody>` for all cards/widgets (strictly NO raw container `<div>` cards).
+       - `<Button>` for all clickable actions, text links with arrows, and dismiss buttons (strictly NO raw `<button>`).
+       - `<Slider>` for all progress indicators and meter bars (strictly NO raw progress `<div>`s).
+       - `<Avatar>` for all user profiles/initials (strictly NO raw `<img>` or `<div>` initials).
+       - `<Badge>` for notification counts/dots, `<Chip>` for status tags and category pills.
+       - `<Modal>` / `<ConfirmModal>` for popups, `<Drawer>` for side sheets, `<Dropdown>` for kebab action menus.
+       - `<Tabs>` & `<Tab>` for view switchers, `<Accordion>` for collapsible sections, `<Breadcrumbs>` for trails.
+       - `<Skeleton>` & `<Spinner>` for loading states, `<Tooltip>` & `<Popover>` for hover hints.
+       - Strictly NO raw HTML primitives or external UI libraries.
      - **Static Data**: MUST store static mock data ONLY in `{entity}MockData.json` at the root of the feature folder. Never write inline static arrays in page files.
