@@ -777,10 +777,19 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                 {renderExternalLabel()}
 
                 <div
+                    ref={(el) => {
+                        if (el) {
+                            el.onclick = (e) => {
+                                if (!disabled && !(e.target as HTMLElement).closest(".phone-country-trigger, button")) {
+                                    el.querySelector<HTMLInputElement>("input.PhoneInputInput")?.focus();
+                                }
+                            };
+                        }
+                    }}
                     className={`
                         relative w-full group transition-all duration-200 ease-in-out
                         flex items-center ${currentVariantClass} ${currentRadiusClass}
-                        ${wrapperBaseClasses} ${interactiveBorderClass}
+                        ${wrapperBaseClasses} ${interactiveBorderClass} ${!disabled ? "cursor-text" : ""}
                         ${labelPlacement === "inside" && shouldFloat ? "phone-input-inside-floating" : ""}
                         ${wrapperHeight}
                         ${labelPlacement === "inside" ? "" : (isFloating && label && !isOutlined ? "mt-6" : "")}

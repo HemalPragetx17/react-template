@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FaChartSimple, FaFileLines } from "react-icons/fa6";
 import { HiOutlineSquares2X2 } from "react-icons/hi2";
 import { useNavigate } from "react-router-dom";
-import { Accordion, AccordionItem, Button, Card, CardBody, Drawer, DrawerBody, DrawerContent, DrawerHeader, Modal, Tab, Tabs, Tooltip } from "../../components/ui";
+import { Accordion, AccordionItem, Button, Card, CardBody, Drawer, DrawerBody, DrawerContent, DrawerHeader, Modal, Stepper, Tab, Tabs, Tooltip } from "../../components/ui";
 import type { IFormModal } from "../../models/dashboard";
 import { Routing } from "../../routes/routing";
 import DemoForm from "./DemoForm";
@@ -13,6 +13,7 @@ const Dashboard = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("overview");
+  const [activeStep, setActiveStep] = useState<number>(1);
 
   useEffect(() => {
     setUser({
@@ -202,6 +203,51 @@ const Dashboard = () => {
           ))}
         </Tabs>
       </div>
+
+      <Card shadow="md" fullWidth className="mt-8">
+        <CardBody className="p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Onboarding Progress (Demo Stepper)</h3>
+              <p className="text-xs text-neutral-500">Interactive workflow stepper with clickable steps</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="bordered"
+                disabled={activeStep <= 0}
+                onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
+              >
+                Back
+              </Button>
+              <Button
+                size="sm"
+                color="primary"
+                disabled={activeStep >= 3}
+                onClick={() => setActiveStep((prev) => Math.min(3, prev + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+          <Stepper
+            activeStep={activeStep}
+            onStepChange={setActiveStep}
+            allowStepClick
+            showConnector
+            showFullConnector
+            color="primary"
+            size="md"
+            variant="numbered"
+            steps={[
+              { key: "account", title: "Account Created", description: "Basic profile & credentials", meta: "Done" },
+              { key: "workspace", title: "Workspace Setup", description: "Configure team & permissions", meta: "In Progress" },
+              { key: "billing", title: "Billing & Plan", description: "Optional subscription setup", isOptional: true },
+              { key: "launch", title: "Go Live", description: "Publish your dashboard" },
+            ]}
+          />
+        </CardBody>
+      </Card>
 
       <Card shadow="md" fullWidth className="mt-12">
         <CardBody className="p-6">

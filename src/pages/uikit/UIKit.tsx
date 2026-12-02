@@ -28,6 +28,7 @@ import {
   Skeleton,
   Slider,
   Spinner,
+  Stepper,
   Switch,
   Tab,
   Tabs,
@@ -103,6 +104,7 @@ const UIKit: React.FC = () => {
   const [sortDesc, setSortDesc] = React.useState<any>({ column: "name", direction: "ascending" });
   const [tableLoading, setTableLoading] = React.useState(false);
   const [activePageDemo, setActivePageDemo] = React.useState(3);
+  const [activeStepperDemo, setActiveStepperDemo] = React.useState(1);
 
   const [checkboxValues, setCheckboxValues] = React.useState<Record<string, boolean>>(
     () => Object.fromEntries(COLORS.map((c) => [c, true]))
@@ -1171,6 +1173,383 @@ const UIKit: React.FC = () => {
             ))}
           </Row>
         ))}
+      </Section>
+
+      {/* 18. STEPPER */}
+      <Section title="Stepper">
+        <div className="space-y-10">
+          {/* Interactive Controlled Stepper */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">
+              Interactive Controlled Stepper (with Completed, Error, Optional &amp; Disabled Steps)
+            </h3>
+            <Card shadow="sm">
+              <CardBody className="p-6 space-y-6">
+                <Stepper
+                  activeStep={activeStepperDemo}
+                  onStepChange={setActiveStepperDemo}
+                  allowStepClick
+                  errorSteps={[2]}
+                  showConnector
+                  showFullConnector
+                  color="primary"
+                  size="md"
+                  variant="numbered"
+                  steps={[
+                    {
+                      key: "account",
+                      title: "Account Setup",
+                      description: "Create your credentials",
+                      meta: "Step 1",
+                      completedIcon: <FaUser className="w-3.5 h-3.5" aria-hidden />,
+                    },
+                    {
+                      key: "profile",
+                      title: "Profile Details",
+                      description: "Personal information",
+                      meta: "Required",
+                      isOptional: false,
+                    },
+                    {
+                      key: "verification",
+                      title: "Verification",
+                      description: "Error state example",
+                      meta: "Action needed",
+                    },
+                    {
+                      key: "preferences",
+                      title: "Preferences",
+                      description: "Optional settings",
+                      isOptional: true,
+                    },
+                    {
+                      key: "locked",
+                      title: "Final Review",
+                      description: "",
+                    },
+                  ]}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-default-200">
+                  <span className="text-xs text-neutral-500">
+                    Active Step Index: <strong className="text-foreground">{activeStepperDemo}</strong>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="bordered"
+                      disabled={activeStepperDemo <= 0}
+                      onClick={() => setActiveStepperDemo((prev) => Math.max(0, prev - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      size="sm"
+                      color="primary"
+                      disabled={activeStepperDemo >= 4}
+                      onClick={() => setActiveStepperDemo((prev) => Math.min(4, prev + 1))}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          {/* Variants */}
+          <div className="space-y-6">
+            <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">Variants</h3>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <span className="text-xs text-neutral-400">Numbered (Default)</span>
+                <Stepper
+                  activeStep={1}
+                  variant="numbered"
+                  steps={[
+                    { title: "Details", description: "Basic info" },
+                    { title: "Shipping", description: "Delivery address" },
+                    { title: "Payment", description: "Card or UPI" },
+                  ]}
+                />
+              </div>
+              <div className="space-y-2">
+                <span className="text-xs text-neutral-400">Icon</span>
+                <Stepper
+                  activeStep={1}
+                  variant="icon"
+                  color="secondary"
+                  steps={[
+                    { title: "Account", icon: <FaUser className="w-3.5 h-3.5" aria-hidden /> },
+                    { title: "Settings", icon: <FaGear className="w-3.5 h-3.5" aria-hidden /> },
+                    { title: "Complete", icon: <FaHeart className="w-3.5 h-3.5" aria-hidden /> },
+                  ]}
+                />
+              </div>
+              <div className="space-y-2">
+                <span className="text-xs text-neutral-400">Bullet</span>
+                <Stepper
+                  activeStep={1}
+                  variant="bullet"
+                  color="success"
+                  steps={[
+                    { title: "Draft" },
+                    { title: "In Review" },
+                    { title: "Published" },
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Colors */}
+          <div className="space-y-6">
+            <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">Colors</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {COLORS.map((color) => (
+                <div key={color} className="space-y-2 p-4 rounded-xl border border-default-200">
+                  <span className="text-xs text-neutral-400 capitalize">{color}</span>
+                  <Stepper
+                    activeStep={1}
+                    color={color}
+                    size="sm"
+                    steps={[
+                      { title: "Step 1" },
+                      { title: "Step 2" },
+                      { title: "Step 3" },
+                    ]}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Sizes */}
+          <div className="space-y-6">
+            <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">Sizes</h3>
+            <div className="space-y-5">
+              {(["sm", "md", "lg"] as const).map((sz) => (
+                <div key={sz} className="space-y-2">
+                  <span className="text-xs text-neutral-400 uppercase">{sz}</span>
+                  <Stepper
+                    activeStep={1}
+                    size={sz}
+                    steps={[
+                      { title: "Order Placed" },
+                      { title: "Processing" },
+                      { title: "Delivered" },
+                    ]}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Orientation, Connector & Clickability Options */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Vertical Orientation (onlyCompletedClickable)
+              </h4>
+              <Stepper
+                orientation="vertical"
+                activeStep={1}
+                allowStepClick
+                onlyCompletedClickable
+                completedSteps={[0]}
+                onStepChange={setActiveStepperDemo}
+                steps={[
+                  { title: "Create Workspace", description: "Set name and region", meta: "Done" },
+                  { title: "Invite Team", description: "Add collaborators", meta: "Current" },
+                  { title: "Launch", description: "Go live with your app" },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Without Connector (onlyCompletedClickable)
+              </h4>
+              <Stepper
+                activeStep={1}
+                allowStepClick
+                onlyCompletedClickable
+                completedSteps={[0]}
+                onStepChange={setActiveStepperDemo}
+                color="warning"
+                steps={[
+                  { title: "Select Plan" },
+                  { title: "Billing Info" },
+                  { title: "Confirm" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Orientation, Connector & Clickability Options */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Vertical Orientation with Connector (showFullConnector=false)
+              </h4>
+              <Stepper
+                orientation="vertical"
+                activeStep={1}
+                showConnector
+                showFullConnector={false}
+                steps={[
+                  { title: "Create Workspace", description: "Set name and region", meta: "Done" },
+                  { title: "Invite Team", description: "Add collaborators", meta: "Current" },
+                  { title: "Launch", description: "Go live with your app" },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Horizontal with Connector (showFullConnector=false)
+              </h4>
+              <Stepper
+                orientation="horizontal"
+                activeStep={1}
+                showConnector
+                showFullConnector={false}
+                color="warning"
+                steps={[
+                  { title: "Select Plan" },
+                  { title: "Billing Info" },
+                  { title: "Confirm" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Orientation, Connector & Clickability Options */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Vertical Orientation with Connector (showFullConnector=true)
+              </h4>
+              <Stepper
+                orientation="vertical"
+                activeStep={1}
+                showConnector
+                showFullConnector={true}
+                steps={[
+                  { title: "Create Workspace", description: "Set name and region", meta: "Done" },
+                  { title: "Invite Team", description: "Add collaborators", meta: "Current" },
+                  { title: "Launch", description: "Go live with your app" },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-3 p-4 rounded-xl border border-default-200">
+              <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                Horizontal with Connector (showFullConnector=true)
+              </h4>
+              <Stepper
+                orientation="horizontal"
+                activeStep={1}
+                showConnector
+                showFullConnector={true}
+                color="warning"
+                steps={[
+                  { title: "Select Plan" },
+                  { title: "Billing Info" },
+                  { title: "Confirm" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Timeline Stepper (variant="none", connectorStyle="dotted", content) */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">
+              Timeline Stepper (variant=&quot;none&quot;, connectorStyle=&quot;dotted&quot;, content)
+            </h3>
+            <Stepper
+              orientation="vertical"
+              variant="none"
+              connectorStyle="dotted"
+              showConnector
+              color="primary"
+              activeStep={2}
+              allowStepClick={false}
+              steps={[
+                {
+                  key: "tl-1",
+                  title: "14/05/2026",
+                  description: "10:34 AM",
+                  content: (
+                    <Card shadow="none" className="border border-default-200">
+                      <CardBody className="p-4 space-y-2 text-sm">
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Contributor:</span>
+                          <span className="font-semibold text-foreground">D. Coyle Consulting</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Program:</span>
+                          <span className="font-semibold text-foreground">Interim Remediation Scheme</span>
+                        </div>
+                        <div>
+                          <div className="text-default-600">Description:</div>
+                          <div className="font-semibold text-foreground mt-1">
+                            Remediation Fire Safety Assessment Completed Fire
+                          </div>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  ),
+                },
+                {
+                  key: "tl-2",
+                  title: "12/05/2026",
+                  description: "07:15 PM",
+                  content: (
+                    <Card shadow="none" className="border border-default-200">
+                      <CardBody className="p-4 space-y-2 text-sm">
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Contributor:</span>
+                          <span className="font-semibold text-foreground">Harbour Property Mgmt</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Program:</span>
+                          <span className="font-semibold text-foreground">Fire Safety Assessment Completed</span>
+                        </div>
+                        <div>
+                          <div className="text-default-600">Description:</div>
+                          <div className="font-semibold text-foreground mt-1">Contractor Appointed</div>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  ),
+                },
+                {
+                  key: "tl-3",
+                  title: "04/05/2026",
+                  description: "09:42 PM",
+                  content: (
+                    <Card shadow="none" className="border border-default-200">
+                      <CardBody className="p-4 space-y-2 text-sm">
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Contributor:</span>
+                          <span className="font-semibold text-foreground">Rowan Build Ltd</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-default-600">Program:</span>
+                          <span className="font-semibold text-foreground">Fire Safety Assessment Completed</span>
+                        </div>
+                        <div>
+                          <div className="text-default-600">Description:</div>
+                          <div className="font-semibold text-foreground mt-1">Works Commenced</div>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  ),
+                },
+              ]}
+            />
+          </div>
+        </div>
       </Section>
 
       {/* ── 21. SWITCH ───────────────────────────────────────────── */}

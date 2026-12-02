@@ -156,6 +156,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const internalInputRef = React.useRef<HTMLInputElement | null>(null);
   const [internalValue, setInternalValue] = useState("");
   const [chipDraft, setChipDraft] = useState("");
 
@@ -484,8 +485,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
 
         {/* Input Wrapper Container */}
         <div
+          onClick={(e) => {
+            if (!disabled && !(e.target as HTMLElement).closest("button")) {
+              internalInputRef.current?.focus();
+            }
+          }}
           className={`
-            relative flex items-center gap-2.5 w-full transition-all duration-200 ease-in-out box-border group
+            relative flex items-center gap-2.5 w-full transition-all duration-200 ease-in-out box-border group ${!disabled ? "cursor-text" : ""}
             ${currentVariantClass}
             ${currentRadiusClass}
             ${currentSize.wrapperPadding}
@@ -623,7 +629,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              ref={ref}
+              ref={(el) => {
+                internalInputRef.current = el;
+                if (typeof ref === "function") {
+                  ref(el);
+                } else if (ref) {
+                  (ref as React.MutableRefObject<HTMLInputElement | null>).current = el;
+                }
+              }}
               type={isChipInput ? "text" : inputType}
               inputMode={isDurationInput ? "numeric" : restProps.inputMode}
               maxLength={isDurationInput ? (format === "HHHH:mm" ? 7 : format === "HHH:mm" ? 6 : 5) : restProps.maxLength}

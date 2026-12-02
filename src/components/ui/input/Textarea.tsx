@@ -295,7 +295,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               ${labelPlacement === "inside" ? "" : (isFloating && label && !isOutlined ? "mt-6" : "")}
               ${isOutlined && label ? "mt-[10px]" : ""}
               ${cs.px}
-              ${disabled ? inputDisabledWrapperClasses : ""}
+              ${disabled ? inputDisabledWrapperClasses : "cursor-text"}
             `}
             onClick={() => internalRef.current?.focus()}
           >

@@ -883,24 +883,24 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
               }}
               unstyled
               classNames={{
-                container: () => "w-full h-full min-w-0",
+                container: () => `w-full h-full min-w-0 ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 control: () =>
-                  `flex flex-row items-center w-full min-w-0 overflow-hidden cursor-pointer bg-transparent ${isInside ? sz.insideHeight : sz.outsideHeight} ${sz.px} ${sz.pb}`,
+                  `flex flex-row items-center w-full min-w-0 overflow-hidden ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"} bg-transparent ${isInside ? sz.insideHeight : sz.outsideHeight} ${sz.px} ${sz.pb}`,
 
                 placeholder: () =>
-                  `${fieldPlaceholderClasses} select-none truncate`,
+                  `${fieldPlaceholderClasses} select-none truncate ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 singleValue: () =>
-                  `${fieldValueClasses} ${focusTextColors.default} truncate`,
+                  `${fieldValueClasses} ${focusTextColors.default} truncate ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 valueContainer: () =>
-                  `flex flex-row !flex-nowrap items-center gap-1 flex-1 min-w-0 w-0 overflow-hidden ${isInside && isFloating && shouldFloat ? sz.ptInside : ""}`,
+                  `flex flex-row !flex-nowrap items-center gap-1 flex-1 min-w-0 w-0 overflow-hidden cursor-pointer ${isInside && isFloating && shouldFloat ? sz.ptInside : ""}`,
 
                 input: ({ selectProps }) =>
                   isMulti && hasValue && !selectProps.menuIsOpen && !isFocused
-                    ? "w-0 min-w-0 max-w-0 p-0 m-0 opacity-0 flex-shrink"
-                    : `${fieldValueClasses} ${focusTextColors.default} outline-none min-w-[2ch] max-w-[40%] flex-shrink`,
+                    ? "w-0 min-w-0 max-w-0 p-0 m-0 opacity-0 flex-shrink cursor-pointer"
+                    : `${fieldValueClasses} ${focusTextColors.default} outline-none min-w-[2ch] max-w-[40%] flex-shrink cursor-pointer`,
 
                 indicatorsContainer: () => "flex items-center gap-1 shrink-0 flex-none pl-1 relative z-10",
 

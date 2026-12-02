@@ -95,6 +95,18 @@ export { default as Popover } from "./popover/Popover";
 // ── Spinner ──────────────────────────────────────────────────────────────────
 export { default as Spinner } from "./spinner/Spinner";
 
+// ── Stepper ──────────────────────────────────────────────────────────────────
+export { default as Stepper } from "./stepper/Stepper";
+export type {
+  StepItem,
+  StepperColor,
+  StepperConnectorStyle,
+  StepperOrientation,
+  StepperProps,
+  StepperSize,
+  StepperVariant,
+} from "./stepper/Stepper";
+
 // ── Table ────────────────────────────────────────────────────────────────────
 export {
   Table,
