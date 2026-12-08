@@ -643,7 +643,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
               placeholder={(!isFloating && !isOutlined) || shouldFloat ? resolvedPlaceholder : ""}
               disabled={disabled}
               className={`
-                bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0
+                input-autofill-reset bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0
                 ${fieldValueClasses} ${fieldPlaceholderClasses}
                 ${isChipInput ? "flex-1 min-w-[120px]" : "w-full"}
                 ${labelPlacement === "inside" && isFloating && shouldFloat && !isChipInput ? (size === "sm" ? "mt-3" : size === "lg" ? "mt-5" : "mt-4") : ""}

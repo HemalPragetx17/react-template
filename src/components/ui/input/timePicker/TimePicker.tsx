@@ -1413,7 +1413,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
                        form.setFieldTouched(fieldName, true);
                      }
                   }}
-                  className={`w-full bg-transparent outline-none ${fieldValueClasses} text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400`}
+                  className={`input-autofill-reset w-full bg-transparent outline-none ${fieldValueClasses} text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400`}
                   disabled={disabled}
                 />
               ) : (

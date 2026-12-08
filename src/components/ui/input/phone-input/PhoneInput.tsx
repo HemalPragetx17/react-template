@@ -878,7 +878,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                         onFocus={handleFocus}
                         onBlur={handleBlur}
                         numberInputProps={{
-                            className: `PhoneInputInput phone-input-control px-3 border-none bg-transparent ${fieldValueClasses} ${fieldPlaceholderClasses} ${
+                            className: `input-autofill-reset PhoneInputInput phone-input-control px-3 border-none bg-transparent ${fieldValueClasses} ${fieldPlaceholderClasses} ${
                                 labelPlacement === "inside" && shouldFloat
                                     ? (size === "sm" ? "mt-3" : size === "lg" ? "mt-5" : "mt-4")
                                     : "h-full"

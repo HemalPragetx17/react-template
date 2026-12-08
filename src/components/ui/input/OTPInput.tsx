@@ -252,7 +252,7 @@ const OTPInput = forwardRef<HTMLInputElement, OTPInputProps>((props, ref) => {
               }}
               {...restProps}
               className={`
-                flex-1 min-w-0 aspect-square
+                input-autofill-reset flex-1 min-w-0 aspect-square
                 ${sizeClasses[size]}
                 text-center font-bold
                 ${radiusClass}

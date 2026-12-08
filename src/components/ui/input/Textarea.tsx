@@ -407,7 +407,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                     : { minHeight: minH, maxHeight: maxH, overflowY: "hidden", resize: "none" }
                 }
                 className={`
-                  w-full bg-transparent border-none outline-none focus:outline-none focus:ring-0
+                  input-autofill-reset w-full bg-transparent border-none outline-none focus:outline-none focus:ring-0
                   ${disableAutosize ? "resize-y" : "resize-none"} transition-all duration-200
                   ${fieldValueClasses} ${fieldPlaceholderClasses} p-0
                   ${labelPlacement === "inside" ? (size === "sm" ? "mt-4" : size === "lg" ? "mt-6" : "mt-5") : "mt-2.5"}

@@ -173,3 +173,19 @@ a,
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
 }
+
+/* Neutralize Chrome/Safari autofill highlight on custom fields */
+.input-autofill-reset:-webkit-autofill,
+.input-autofill-reset:-webkit-autofill:hover,
+.input-autofill-reset:-webkit-autofill:focus,
+.input-autofill-reset:-webkit-autofill:active,
+.react-tel-input input:-webkit-autofill,
+.react-tel-input input:-webkit-autofill:hover,
+.react-tel-input input:-webkit-autofill:focus,
+.react-tel-input input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-font-primary) !important;
+  caret-color: var(--color-font-primary);
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
