@@ -103,6 +103,12 @@ export interface TabsProps {
      * @default false
      */
     isFullUnderline?: boolean;
+    /**
+     * Slot-level class overrides.
+     */
+    classNames?: Partial<
+        Record<"base" | "tabList" | "tab" | "tabContent" | "cursor" | "panel", string>
+    >;
 }
 
 const getCleanKey = (childKey: string | null | undefined, index: number): string => {
@@ -128,6 +134,7 @@ export const Tabs: React.FC<TabsProps> = ({
     onChange,
     onSelectionChange,
     className = "",
+    classNames = {},
     placement = "top",
     isVertical = false,
     isDisabled = false,
@@ -248,24 +255,24 @@ export const Tabs: React.FC<TabsProps> = ({
     const getActiveTextClass = () => {
         if (variant === "underlined") {
             return {
-                default:   "text-neutral-900 dark:text-white font-semibold",
-                primary:   "text-primary dark:text-primary-400 font-semibold",
+                default: "text-neutral-900 dark:text-white font-semibold",
+                primary: "text-primary dark:text-primary-400 font-semibold",
                 secondary: "text-secondary dark:text-secondary-400 font-semibold",
-                success:   "text-success dark:text-success-400 font-semibold",
-                warning:   "text-warning dark:text-warning-400 font-semibold",
-                danger:    "text-danger dark:text-danger-400 font-semibold",
+                success: "text-success dark:text-success-400 font-semibold",
+                warning: "text-warning dark:text-warning-400 font-semibold",
+                danger: "text-danger dark:text-danger-400 font-semibold",
             }[color];
         }
 
         // As per the image, success and warning variants have dark/black text (text-neutral-950/text-neutral-900) when active.
         // Primary, Secondary, Danger have white text when active.
         return {
-            default:   "text-default-foreground font-semibold",
-            primary:   "text-primary-foreground font-semibold",
+            default: "text-default-foreground font-semibold",
+            primary: "text-primary-foreground font-semibold",
             secondary: "text-secondary-foreground font-semibold",
-            success:   "text-success-foreground font-semibold",
-            warning:   "text-warning-foreground font-semibold",
-            danger:    "text-danger-foreground font-semibold",
+            success: "text-success-foreground font-semibold",
+            warning: "text-warning-foreground font-semibold",
+            danger: "text-danger-foreground font-semibold",
         }[color];
     };
 
@@ -298,11 +305,11 @@ export const Tabs: React.FC<TabsProps> = ({
             default: variant === "solid"
                 ? "absolute inset-0 bg-white dark:bg-neutral-700 shadow-sm z-0"
                 : "absolute inset-0 bg-white dark:bg-neutral-700 border border-neutral-200/80 dark:border-neutral-600/80 shadow-sm z-0",
-            primary:   "absolute inset-0 bg-primary z-0",
+            primary: "absolute inset-0 bg-primary z-0",
             secondary: "absolute inset-0 bg-secondary z-0",
-            success:   "absolute inset-0 bg-success z-0",
-            warning:   "absolute inset-0 bg-warning z-0",
-            danger:    "absolute inset-0 bg-danger z-0",
+            success: "absolute inset-0 bg-success z-0",
+            warning: "absolute inset-0 bg-warning z-0",
+            danger: "absolute inset-0 bg-danger z-0",
         }[color];
     };
 
@@ -346,12 +353,12 @@ export const Tabs: React.FC<TabsProps> = ({
     const activeContent = resolvedItems.find((item) => item.id === activeKey)?.content;
 
     return (
-        <div className={`w-full ${containerClasses} ${className}`}>
+        <div className={`w-full ${containerClasses} ${className} ${classNames.base ?? ""}`}>
             {/* Tabs List */}
             <div className={isVerticalLayout ? "shrink-0 min-w-[140px]" : "w-full"}>
                 <div
                     role="tablist"
-                    className={`${getTabListClasses()} ${variant !== "underlined" ? currentRadiusClass : ""} ${sizeClasses.container}`}
+                    className={`${getTabListClasses()} ${variant !== "underlined" ? currentRadiusClass : ""} ${sizeClasses.container} ${classNames.tabList ?? ""}`}
                 >
                     {resolvedItems.map((item) => {
                         const isActive = item.id === activeKey;
@@ -362,6 +369,7 @@ export const Tabs: React.FC<TabsProps> = ({
                                 key={item.id}
                                 role="tab"
                                 aria-selected={isActive}
+                                data-selected={isActive || undefined}
                                 disabled={isTabDisabled}
                                 onClick={() => handleTabClick(item)}
                                 className={`
@@ -370,17 +378,18 @@ export const Tabs: React.FC<TabsProps> = ({
                                     ${sizeClasses.tab} ${variant !== "underlined" ? currentRadiusClass : "rounded-none"}
                                     ${isActive ? activeTextClass : inactiveTextClass}
                                     ${isVerticalLayout ? "w-full text-left" : ""}
+                                    ${classNames.tab ?? ""}
                                 `}
                             >
                                 {/* Active sliding indicator using Framer Motion */}
                                 {isActive && (
                                     <motion.div
                                         layoutId={`activeTabIndicator-${uniqueId}`}
-                                        className={`${indicatorClass} ${variant !== "underlined" ? currentRadiusClass : ""}`}
+                                        className={`${indicatorClass} ${variant !== "underlined" ? currentRadiusClass : ""} ${classNames.cursor ?? ""}`}
                                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                                     />
                                 )}
-                                <span className="relative z-10 flex items-center gap-2">
+                                <span className={`relative z-10 flex items-center gap-2 ${classNames.tabContent ?? ""}`}>
                                     {item.icon && <span className="shrink-0">{item.icon}</span>}
                                     <span>{item.label}</span>
                                     {item.count !== undefined && (
@@ -398,7 +407,7 @@ export const Tabs: React.FC<TabsProps> = ({
             {/* Tab Panel */}
             <div
                 role="tabpanel"
-                className="w-full flex-grow transition-all duration-300 animate-fade-in"
+                className={`w-full flex-grow transition-all duration-300 animate-fade-in ${classNames.panel ?? ""}`}
             >
                 {activeContent}
             </div>
