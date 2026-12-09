@@ -10,7 +10,6 @@ import type { IApplicationState } from "../store/state/app-state";
 import store from "../store/store";
 import { getBaseURL } from "../utils/commonFunctions";
 import authService from "./auth-service";
-import { handleNetworkFailureRedirect, isNetworkFailure } from "./networkInterceptor";
 
 interface AxiosErrors {
     message?: string;
@@ -123,11 +122,6 @@ axios.interceptors.response.use(
         return response;
     },
     async (error: AxiosErrors) => {
-        if (isNetworkFailure(error)) {
-            handleNetworkFailureRedirect();
-            return Promise.reject(normalizeApiError(error));
-        }
-
         const originalRequest = error.config;
 
         switch (error.response?.status) {

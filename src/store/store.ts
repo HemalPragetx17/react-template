@@ -7,14 +7,15 @@ import authReducer from './slices/authSlice';
 import generalReducer from './slices/generalSlice';
 
 
-const persistentState: IApplicationState = loadStorage() || {} as IApplicationState;
+const rawPersistentState = loadStorage() as Partial<IApplicationState> | undefined;
+const { GeneralData: _ignoredGeneralData, ...persistentState } = rawPersistentState || {};
 
 const store = configureStore({
     reducer: {
         UserData: authReducer,
         GeneralData: generalReducer,
     },
-    preloadedState: persistentState,
+    preloadedState: persistentState as IApplicationState,
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware().concat(
             createStateSyncMiddleware() as Middleware // 👈 fix
@@ -23,7 +24,8 @@ const store = configureStore({
 });
 
 store.subscribe(() => {
-    return saveStorage(store.getState());
+    const { GeneralData: _generalData, ...stateToPersist } = store.getState();
+    return saveStorage(stateToPersist as IApplicationState);
 });
 
 export default store;

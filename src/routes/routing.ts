@@ -16,6 +16,5 @@ export const Routing = {
 
   NotFound: `/not-found`,
   ErrorPage: `/error`,
-  NetworkError: "/network-error",
   Maintenance: "/maintenance",
 };
