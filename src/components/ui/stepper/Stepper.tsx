@@ -162,7 +162,7 @@ const Stepper: React.FC<StepperProps> = ({
 
   const getIndicatorClass = (completed: boolean, active: boolean, hasError: boolean) => {
     if (hasError) return "bg-danger text-white";
-    if (completed) return activeColorMap[color];
+    if (completed && !active) return activeColorMap[color];
     if (variant === "bullet") {
       return active
         ? bulletActiveRingMap[color].ring
@@ -175,7 +175,7 @@ const Stepper: React.FC<StepperProps> = ({
     if (hasError) {
       return <FaExclamation className={s.iconSize} aria-hidden />;
     }
-    if (completed) {
+    if (completed && !active) {
       return step.completedIcon ?? <FaCheck className={s.iconSize} aria-hidden />;
     }
     if (variant === "bullet") {
